@@ -1,4 +1,6 @@
+import { Link } from "react-router-dom";
 import { useState } from "react";
+
 import { registerUser } from "../services/auth.service";
 
 const inputStyle = "w-full border border-slate-300 rounded-lg px-3 py-2";
@@ -38,6 +40,11 @@ function RegisterPage() {
           {loading ? "Creating..." : "Register"}
         </button>
         {message && <p className="text-center text-slate-700">{message}</p>}
+
+
+                <p className="text-center text-sm">
+          Already registered? <Link to="/login" className="text-blue-600 underline">Log in</Link>
+        </p>
       </form>
     </div>
   );

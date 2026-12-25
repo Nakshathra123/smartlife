@@ -7,7 +7,7 @@ const itemSchema = new mongoose.Schema(
     category: {
       type: String,
       required: true,
-      enum: ["document", "warranty", "insurance", "subscription"],
+      enum: ["document", "warranty", "insurance", "subscription", "vehicle service", "bill payment", "exam fee", "relative visit", "meet friends", "function", "other"],
     },
     expiryDate: { type: Date, required: true },
     notes: { type: String, trim: true },

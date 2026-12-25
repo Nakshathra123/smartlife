@@ -3,6 +3,7 @@ const Item = require("../models/item.model");
 const handleError = (res, err) => {
   if (err.name === "ValidationError" || err.name === "CastError") {
     return res.status(400).json({ message: "Invalid item details" });
+      console.error("Item error details:", err.message);
   }
   console.error("Item error:", err.message);
   res.status(500).json({ message: "Server error" });
@@ -11,6 +12,7 @@ const handleError = (res, err) => {
 const createItem = async (req, res) => {
   try {
     const { title, category, expiryDate, notes } = req.body;
+    
     const item = await Item.create({ title, category, expiryDate, notes, user: req.user.id });
     res.status(201).json({ item });
   } catch (err) {

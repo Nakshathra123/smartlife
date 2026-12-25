@@ -1,31 +1,24 @@
-export async function registerUser(userData) {
-  const response = await fetch("/api/auth/register", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(userData),
-  });
-
+async function request(url, options) {
+  const response = await fetch(url, options);
   const data = await response.json();
-
   if (!response.ok) {
-    throw new Error(data.message || "Registration failed");
+    throw new Error(data.message || "Request failed");
   }
-
   return data;
 }
 
-export async function loginUser(credentials) {
-  const response = await fetch("/api/auth/login", {
+const postJson = (url, body) =>
+  request(url, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(credentials),
+    body: JSON.stringify(body),
   });
 
-  const data = await response.json();
+export const registerUser = (userData) => postJson("/api/auth/register", userData);
 
-  if (!response.ok) {
-    throw new Error(data.message || "Login failed");
-  }
+export const loginUser = (credentials) => postJson("/api/auth/login", credentials);
 
-  return data;
-}
+export const getCurrentUser = () =>
+  request("/api/auth/me", {
+    headers: { Authorization: `Bearer ${localStorage.getItem("token")}` },
+  });

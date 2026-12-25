@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Link } from "react-router-dom";
+
+import { Link, useNavigate } from "react-router-dom";
 import { loginUser } from "../services/auth.service";
 
 const inputStyle = "w-full border border-slate-300 rounded-lg px-3 py-2";
@@ -7,6 +8,7 @@ const inputStyle = "w-full border border-slate-300 rounded-lg px-3 py-2";
 function LoginPage() {
   const [form, setForm] = useState({ email: "", password: "" });
   const [message, setMessage] = useState("");
+  const navigate = useNavigate();
 
   const handleChange = (e) => {
     setForm({ ...form, [e.target.name]: e.target.value });
@@ -18,7 +20,7 @@ function LoginPage() {
     try {
       const data = await loginUser(form);
       localStorage.setItem("token", data.token);
-      setMessage(`Welcome, ${data.user.name}!`);
+   navigate("/dashboard");
     } catch (err) {
       setMessage(err.message);
     }

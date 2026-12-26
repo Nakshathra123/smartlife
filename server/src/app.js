@@ -13,6 +13,8 @@ app.use(express.json({ limit: "10kb" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/items", itemRoutes);
 
+app.get("/api/health", (req, res) => res.send("OK"));
+
 app.use(express.static(clientDist));
 app.use((req, res, next) => {
   if (req.method !== "GET" || req.path.startsWith("/api")) return next();

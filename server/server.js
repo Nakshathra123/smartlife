@@ -1,6 +1,6 @@
 // Temporary network workaround: remove before deploying
 const dns = require("node:dns");
-dns.setServers(["8.8.8.8", "8.8.4.4"]);
+if (process.env.NODE_ENV !== "production") dns.setServers(["8.8.8.8", "8.8.4.4"]);
 
 require("dotenv").config();
 const app = require("./src/app");

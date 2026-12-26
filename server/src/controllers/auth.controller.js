@@ -6,7 +6,7 @@ const register = async (req, res) => {
   try {
     const { name, email, password } = req.body;
 
-    if (!name || !email || !password) {
+       if (![name, email, password].every((v) => typeof v === "string" && v.trim()) || name.length > 50 || password.length > 72) { 
       return res.status(400).json({ message: "Please fill all fields" });
     }
 
@@ -41,8 +41,7 @@ const register = async (req, res) => {
 const login = async (req, res) => {
   try {
     const { email, password } = req.body;
-
-    if (!email || !password) {
+    if (![email, password].every((v) => typeof v === "string" && v)) {
       return res.status(400).json({ message: "Please fill all fields" });
     }
 

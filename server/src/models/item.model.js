@@ -11,6 +11,8 @@ const itemSchema = new mongoose.Schema(
     },
     expiryDate: { type: Date, required: true },
     notes: { type: String, trim: true },
+        remindedWeek: { type: Boolean, default: false },
+    remindedDue: { type: Boolean, default: false },
   },
   { timestamps: true }
 );

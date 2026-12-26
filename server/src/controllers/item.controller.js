@@ -32,12 +32,17 @@ const getItems = async (req, res) => {
 const updateItem = async (req, res) => {
   try {
     const { title, category, expiryDate, notes } = req.body;
-    const item = await Item.findOneAndUpdate(
-      { _id: req.params.id, user: req.user.id },
-      { title, category, expiryDate, notes },
-      { returnDocument: "after", runValidators: true }
-    );
-    if (!item) return res.status(404).json({ message: "Item not found" });
+    const filter = { _id: req.params.id, user: req.user.id };
+    const existing = await Item.findOne(filter);
+    if (!existing) return res.status(404).json({ message: "Item not found" });
+
+    const changes = { title, category, expiryDate, notes };
+    if (expiryDate && new Date(expiryDate).getTime() !== existing.expiryDate.getTime()) {
+      changes.remindedWeek = false;
+      changes.remindedDue = false;
+    }
+
+    const item = await Item.findOneAndUpdate(filter, changes, { returnDocument: "after", runValidators: true });
     res.json({ item });
   } catch (err) {
     handleError(res, err);

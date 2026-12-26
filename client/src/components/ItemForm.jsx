@@ -1,14 +1,8 @@
 import { useState } from "react";
+import { categories } from "../utils/categories";
 
 const empty = { title: "", category: "document", expiryDate: "", notes: "" };
 const style = "w-full rounded-xl border border-slate-300 px-3 py-2 sm:w-auto";
-const categories = [
-  ["document", "Document"], ["warranty", "Warranty"], ["insurance", "Insurance"],
-  ["subscription", "Subscription"], ["vehicle service", "Vehicle service"],
-  ["bill payment", "Bill payment"], ["exam fee", "Exam / college fee"],
-  ["relative visit", "Visit relatives"], ["meet friends", "Meet friends"],
-  ["function", "Marriage / function"], ["other", "Other"],
-];
 
 function ItemForm({ editing, onSave, onCancel }) {
   const [form, setForm] = useState(

@@ -5,12 +5,15 @@ import ItemList from "../components/ItemList";
 import { getCurrentUser } from "../services/auth.service";
 import { createItem, deleteItem, getItems, updateItem } from "../services/item.service";
 import { daysLeft } from "../utils/date";
+import { categories } from "../utils/categories";
 
 function DashboardPage() {
   const [user, setUser] = useState(null);
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
     const [editing, setEditing] = useState(null);
+      const [search, setSearch] = useState("");
+  const [filter, setFilter] = useState("all");
   const navigate = useNavigate();
 
   const loadItems = () =>
@@ -64,7 +67,11 @@ function DashboardPage() {
     localStorage.removeItem("token");
     navigate("/login");
   };
-
+  const visibleItems = items.filter(
+    (item) =>
+      item.title.toLowerCase().includes(search.toLowerCase()) &&
+      (filter === "all" || item.category === filter)
+  );
   if (!user) return <p className="p-8">Loading...</p>;
 
   return (
@@ -93,7 +100,18 @@ function DashboardPage() {
         </div>
               <ItemForm key={editing?._id || "new"} editing={editing} onSave={handleSave} onCancel={() => setEditing(null)} />
         {error && <p className="text-red-600">{error}</p>}
-        <ItemList items={items} onDelete={handleDelete} onEdit={handleEdit} />
+              <div className="flex flex-col gap-3 sm:flex-row">
+          <input className="flex-1 rounded-xl border border-slate-300 bg-white px-4 py-2" placeholder="Search by title" value={search} onChange={(e) => setSearch(e.target.value)} />
+          <select className="rounded-xl border border-slate-300 bg-white px-4 py-2" value={filter} onChange={(e) => setFilter(e.target.value)}>
+            <option value="all">All categories</option>
+            {categories.map(([value, label]) => <option key={value} value={value}>{label}</option>)}
+          </select>
+        </div>
+        {items.length > 0 && visibleItems.length === 0 ? (
+          <p className="text-center text-slate-500">No matching items.</p>
+        ) : (
+          <ItemList items={visibleItems} onDelete={handleDelete} onEdit={handleEdit} />
+        )}
       </main>
     </div>
   );

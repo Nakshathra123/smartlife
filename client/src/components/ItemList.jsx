@@ -7,7 +7,7 @@ function getStatus(days) {
   return { text: `${days} days left`, border: "border-green-500", badge: "bg-green-100 text-green-700" };
 }
 
-function ItemList({ items, onDelete }) {
+function ItemList({ items, onDelete, onEdit })  {
   if (items.length === 0) {
     return <p className="rounded-2xl border-2 border-dashed border-slate-300 p-8 text-center text-slate-500">No items yet. Add your first one above.</p>;
   }
@@ -26,7 +26,10 @@ function ItemList({ items, onDelete }) {
             {item.notes && <p className="mt-2 text-sm text-slate-700">{item.notes}</p>}
             <div className="mt-4 flex items-center justify-between text-sm">
               <span className="text-slate-600">Due {new Date(item.expiryDate).toLocaleDateString("en-IN")}</span>
-              <button onClick={() => onDelete(item._id)} className="text-red-600 hover:underline">Delete</button>
+                            <div className="flex gap-3">
+                <button onClick={() => onEdit(item)} className="text-blue-600 hover:underline">Edit</button>
+                <button onClick={() => onDelete(item._id)} className="text-red-600 hover:underline">Delete</button>
+              </div>
             </div>
           </li>
         );

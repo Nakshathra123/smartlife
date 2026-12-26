@@ -3,13 +3,14 @@ import { useNavigate } from "react-router-dom";
 import ItemForm from "../components/ItemForm";
 import ItemList from "../components/ItemList";
 import { getCurrentUser } from "../services/auth.service";
-import { createItem, deleteItem, getItems } from "../services/item.service";
+import { createItem, deleteItem, getItems, updateItem } from "../services/item.service";
 import { daysLeft } from "../utils/date";
 
 function DashboardPage() {
   const [user, setUser] = useState(null);
   const [items, setItems] = useState([]);
   const [error, setError] = useState("");
+    const [editing, setEditing] = useState(null);
   const navigate = useNavigate();
 
   const loadItems = () =>
@@ -28,11 +29,12 @@ function DashboardPage() {
       .then((data) => setItems(data.items))
       .catch((err) => setError(err.message));
   }, [navigate]);
-
-  const handleAdd = async (form) => {
+  const handleSave = async (form) => {
     try {
       setError("");
-      await createItem(form);
+      if (editing) await updateItem(editing._id, form);
+      else await createItem(form);
+      setEditing(null);
       await loadItems();
       return true;
     } catch (err) {
@@ -41,11 +43,17 @@ function DashboardPage() {
     }
   };
 
+  const handleEdit = (item) => {
+    setEditing(item);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  };
+
   const handleDelete = async (id) => {
     if (!window.confirm("Delete this item?")) return;
     try {
       setError("");
       await deleteItem(id);
+            if (editing?._id === id) setEditing(null);
       await loadItems();
     } catch (err) {
       setError(err.message);
@@ -83,9 +91,9 @@ function DashboardPage() {
             </div>
           ))}
         </div>
-        <ItemForm onAdd={handleAdd} />
+              <ItemForm key={editing?._id || "new"} editing={editing} onSave={handleSave} onCancel={() => setEditing(null)} />
         {error && <p className="text-red-600">{error}</p>}
-        <ItemList items={items} onDelete={handleDelete} />
+        <ItemList items={items} onDelete={handleDelete} onEdit={handleEdit} />
       </main>
     </div>
   );

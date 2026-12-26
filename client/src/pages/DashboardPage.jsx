@@ -4,6 +4,7 @@ import ItemForm from "../components/ItemForm";
 import ItemList from "../components/ItemList";
 import { getCurrentUser } from "../services/auth.service";
 import { createItem, deleteItem, getItems } from "../services/item.service";
+import { daysLeft } from "../utils/date";
 
 function DashboardPage() {
   const [user, setUser] = useState(null);
@@ -59,16 +60,33 @@ function DashboardPage() {
   if (!user) return <p className="p-8">Loading...</p>;
 
   return (
-    <div className="min-h-screen bg-slate-100 p-6">
-      <div className="max-w-2xl mx-auto space-y-4">
-        <div className="flex justify-between items-center">
-          <h1 className="text-2xl font-bold text-blue-600">Welcome, {user.name}</h1>
-          <button onClick={handleLogout} className="text-blue-600 underline">Log out</button>
+    <div className="min-h-screen bg-gradient-to-br from-blue-50 to-indigo-100">
+      <header className="bg-gradient-to-r from-blue-600 to-indigo-600 text-white">
+        <div className="mx-auto flex max-w-3xl items-center justify-between p-6">
+          <div>
+            <p className="text-sm opacity-80">SmartLife</p>
+            <h1 className="text-2xl font-bold">Welcome, {user.name}</h1>
+          </div>
+          <button onClick={handleLogout} className="rounded-lg bg-white/20 px-4 py-2 hover:bg-white/30">Log out</button>
+        </div>
+      </header>
+      <main className="mx-auto max-w-3xl space-y-5 p-6">
+        <div className="grid grid-cols-3 gap-3 text-center">
+          {[
+            ["Total", items.length],
+            ["Due in 7 days", items.filter((i) => daysLeft(i.expiryDate) >= 0 && daysLeft(i.expiryDate) <= 7).length],
+            ["Past", items.filter((i) => daysLeft(i.expiryDate) < 0).length],
+          ].map(([label, count]) => (
+            <div key={label} className="rounded-2xl bg-white p-4 shadow-sm">
+              <p className="text-3xl font-bold text-blue-600">{count}</p>
+              <p className="text-sm text-slate-500">{label}</p>
+            </div>
+          ))}
         </div>
         <ItemForm onAdd={handleAdd} />
         {error && <p className="text-red-600">{error}</p>}
         <ItemList items={items} onDelete={handleDelete} />
-      </div>
+      </main>
     </div>
   );
 }
